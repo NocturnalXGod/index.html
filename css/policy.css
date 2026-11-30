@@ -19,6 +19,39 @@
 .legal-consent { display:flex; align-items:flex-start; gap:12px; margin-top:24px; padding:16px 0; border-top:1px solid #c9c9c4; border-bottom:1px solid #c9c9c4; color:#555; font-size:12px; line-height:1.6; }
 .legal-consent input { flex:0 0 auto; width:17px; height:17px; margin:2px 0 0; accent-color:#111; }
 .legal-consent a { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }
+
+/* Accessible Quiet Luxury legal drawer */
+.legal-drawer { position:fixed; inset:0 0 0 auto; width:min(680px,94vw); max-width:none; height:100dvh; max-height:100dvh; margin:0 0 0 auto; padding:0; overflow:hidden; border:0; border-left:1px solid var(--line); background:var(--ink); color:var(--ivory); box-shadow:-24px 0 80px rgba(0,0,0,.28); }
+.legal-drawer[open] { display:block; animation:legal-drawer-in .28s cubic-bezier(.2,.7,.2,1) both; }
+.legal-drawer::backdrop { background:rgba(0,0,0,.72); backdrop-filter:blur(4px); }
+.legal-drawer__panel { display:flex; flex-direction:column; width:100%; height:100%; background:var(--ink); }
+.legal-drawer__header { display:flex; flex:0 0 auto; align-items:center; justify-content:space-between; gap:20px; padding:27px clamp(22px,4vw,48px) 20px; border-bottom:1px solid var(--line); }
+.legal-drawer__header .eyebrow { color:var(--muted); }
+.legal-drawer__title { margin:5px 0 0; font-size:32px; line-height:1.1; }
+.legal-drawer__close { display:grid; width:44px; height:44px; flex:0 0 auto; place-items:center; border:1px solid var(--line); border-radius:50%; background:transparent; color:var(--ivory); cursor:pointer; font-size:30px; font-weight:300; line-height:1; }
+.legal-drawer__close:hover,.legal-drawer__close:focus-visible { background:var(--surface); }
+.legal-drawer__tabs { display:flex; flex:0 0 auto; gap:24px; padding:0 clamp(22px,4vw,48px); border-bottom:1px solid var(--line); }
+.legal-drawer__tabs button { position:relative; padding:16px 0 14px; border:0; background:transparent; color:var(--muted); cursor:pointer; font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+.legal-drawer__tabs button[aria-selected="true"] { color:var(--ivory); }
+.legal-drawer__tabs button[aria-selected="true"]::after { position:absolute; right:0; bottom:-1px; left:0; height:1px; background:var(--ivory); content:""; }
+.legal-drawer__body { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-color:#555 var(--ink); scrollbar-width:thin; }
+.legal-drawer__view { padding:34px clamp(22px,4vw,48px) 52px; }
+.legal-drawer__view[hidden] { display:none; }
+.legal-drawer__view .policy__heading { grid-template-columns:1fr; gap:16px; padding-bottom:30px; border-color:var(--line); }
+.legal-drawer__view .policy__heading .eyebrow { color:var(--muted); }
+.legal-drawer__view .policy__heading h2,.legal-drawer__view .policy__intro { grid-column:1; }
+.legal-drawer__view .policy__heading h2 { font-size:clamp(42px,6vw,62px); }
+.legal-drawer__view .policy__intro,.legal-drawer__view .policy-item p,.legal-drawer__view .policy__closing,.legal-drawer__view .legal-disclaimer { color:#b8b8b3; }
+.legal-drawer__view .policy__list,.legal-drawer__view .policy-item { border-color:var(--line); }
+.legal-drawer__view .policy-item { grid-template-columns:34px minmax(0,1fr); gap:8px 18px; padding:26px 0; }
+.legal-drawer__view .policy-item__number { color:var(--muted); padding-top:6px; }
+.legal-drawer__view .policy-item h3 { color:var(--ivory); font-size:26px; }
+.legal-drawer__view .policy-item a,.legal-drawer__view .legal-disclaimer a,.legal-drawer__view .policy__closing a { color:var(--ivory); text-decoration-color:#777; }
+.legal-drawer__view .legal-disclaimer { border-color:var(--line); }
+.legal-drawer__view .legal-disclaimer .eyebrow { color:var(--muted); }
+.legal-drawer__view:focus { outline:none; }
+.legal-drawer button:focus-visible,.legal-drawer a:focus-visible { outline:2px solid var(--ivory); outline-offset:4px; }
+@keyframes legal-drawer-in { from { opacity:.6; transform:translateX(32px); } to { opacity:1; transform:translateX(0); } }
 @media (max-width:760px) {
   .policy__heading { grid-template-columns:1fr; gap:16px; padding-bottom:35px; }
   .policy__heading h2,.policy__intro { grid-column:1; }
@@ -27,4 +60,15 @@
   .policy-item h3 { font-size:27px; }
   .policy-item p { font-size:13px; }
   .legal-consent { font-size:11px; }
+  .legal-drawer { inset:auto 0 0; width:100%; height:min(92dvh,900px); max-height:92dvh; margin:0; border:1px solid var(--line); border-bottom:0; border-radius:16px 16px 0 0; }
+  .legal-drawer[open] { animation-name:legal-drawer-up; }
+  .legal-drawer__header { padding:20px 20px 16px; }
+  .legal-drawer__title { font-size:28px; }
+  .legal-drawer__tabs { gap:18px; padding-inline:20px; }
+  .legal-drawer__tabs button { font-size:9px; letter-spacing:.08em; }
+  .legal-drawer__view { padding:25px 20px 40px; }
+  .legal-drawer__view .policy-item { grid-template-columns:28px minmax(0,1fr); gap:8px 12px; }
+  .legal-drawer__view .policy-item h3 { font-size:24px; }
 }
+@keyframes legal-drawer-up { from { opacity:.6; transform:translateY(28px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion:reduce) { .legal-drawer[open] { animation-duration:.01ms; } }

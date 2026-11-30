@@ -80,13 +80,93 @@ if (footerMeta) {
   });
 }
 
+// Move legal copy into an accessible native dialog drawer and open it from every legal link.
+const legalSections = [
+  { id: 'policy', label: 'Ketentuan Layanan', tabId: 'legal-tab-terms', panelId: 'legal-panel-terms' },
+  { id: 'privacy', label: 'Pemberitahuan Privasi', tabId: 'legal-tab-privacy', panelId: 'legal-panel-privacy' }
+];
+const legalDialog = document.createElement('dialog');
+legalDialog.className = 'legal-drawer';
+legalDialog.setAttribute('aria-label', 'Informasi legal dan privasi PRIVÈ');
+legalDialog.innerHTML = `
+  <div class="legal-drawer__panel">
+    <header class="legal-drawer__header">
+      <div><p class="eyebrow">PRIVÈ · INFORMASI</p><h2 class="legal-drawer__title">Layanan & privasi</h2></div>
+      <button class="legal-drawer__close" type="button" aria-label="Tutup panel">×</button>
+    </header>
+    <div class="legal-drawer__tabs" role="tablist" aria-label="Pilih informasi">
+      <button type="button" id="legal-tab-terms" role="tab" aria-controls="legal-panel-terms" aria-selected="true">Ketentuan Layanan</button>
+      <button type="button" id="legal-tab-privacy" role="tab" aria-controls="legal-panel-privacy" aria-selected="false">Pemberitahuan Privasi</button>
+    </div>
+    <div class="legal-drawer__body">
+      <section id="legal-panel-terms" class="legal-drawer__view" role="tabpanel" aria-labelledby="legal-tab-terms"></section>
+      <section id="legal-panel-privacy" class="legal-drawer__view" role="tabpanel" aria-labelledby="legal-tab-privacy" hidden></section>
+    </div>
+  </div>`;
+document.body.append(legalDialog);
+
+const drawerTitle = legalDialog.querySelector('.legal-drawer__title');
+const drawerViews = new Map();
+legalSections.forEach(({ id, label, panelId, tabId }) => {
+  const source = document.getElementById(id);
+  const view = legalDialog.querySelector(`#${panelId}`);
+  const tab = legalDialog.querySelector(`#${tabId}`);
+  const sourceContent = source?.querySelector('.shell');
+  if (source && sourceContent && view && tab) {
+    view.append(sourceContent);
+    source.hidden = true;
+    drawerViews.set(id, { label, view, tab });
+  } else {
+    tab?.setAttribute('hidden', '');
+    view?.setAttribute('hidden', '');
+  }
+});
+
+function showLegalView(id) {
+  const selected = drawerViews.get(id) || drawerViews.get('policy');
+  if (!selected) return;
+  drawerViews.forEach(({ view, tab, label }) => {
+    const active = view === selected.view;
+    view.hidden = !active;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    if (active) drawerTitle.textContent = label;
+  });
+}
+
+legalDialog.querySelector('.legal-drawer__close')?.addEventListener('click', () => legalDialog.close());
+legalDialog.addEventListener('click', (event) => {
+  if (event.target === legalDialog) legalDialog.close();
+});
+legalDialog.querySelectorAll('[role="tab"]').forEach((tab) => {
+  tab.addEventListener('click', () => showLegalView(tab.id === 'legal-tab-privacy' ? 'privacy' : 'policy'));
+  tab.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const next = tab.id === 'legal-tab-terms' ? 'legal-tab-privacy' : 'legal-tab-terms';
+      legalDialog.querySelector(`#${next}`)?.focus();
+      legalDialog.querySelector(`#${next}`)?.click();
+    }
+  });
+});
+
+document.addEventListener('click', (event) => {
+  const legalLink = event.target.closest('a[href="#policy"], a[href="#privacy"]');
+  if (!legalLink || !drawerViews.size) return;
+  event.preventDefault();
+  const id = legalLink.getAttribute('href').slice(1);
+  showLegalView(id);
+  if (!legalDialog.open) legalDialog.showModal();
+  legalDialog.querySelector('[aria-selected="true"]')?.focus({ preventScroll: true });
+});
+
 const bookingForm = document.querySelector('#booking-form');
 if (bookingForm) {
   const submitButton = bookingForm.querySelector('button[type="submit"]');
   if (submitButton && !bookingForm.querySelector('[name="legalConsent"]')) {
     const consent = document.createElement('label');
     consent.className = 'legal-consent';
-    consent.innerHTML = '<input type="checkbox" name="legalConsent" required><span>Saya telah membaca dan menyetujui <a href="#policy" target="_blank">Ketentuan Layanan</a> serta <a href="#privacy" target="_blank">Pemberitahuan Privasi</a>.</span>';
+    consent.innerHTML = '<input type="checkbox" name="legalConsent" required><span>Saya telah membaca dan menyetujui <a href="#policy">Ketentuan Layanan</a> serta <a href="#privacy">Pemberitahuan Privasi</a>.</span>';
     bookingForm.insertBefore(consent, submitButton);
   }
 
