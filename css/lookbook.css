@@ -1,35 +1,112 @@
-/* Single image logo in the header; no generated or duplicate wordmark. */
+/* Editorial single-link wordmark: P monogram + RIVÈ BARBER + ON CALL. */
 .brand-logo,
 .brand-logo:hover,
 .brand-logo:focus-visible {
   display:inline-flex;
-  align-items:center;
+  align-items:baseline;
   justify-content:flex-start;
   flex:0 0 auto;
   width:auto;
   min-width:0;
-  height:48px;
   min-height:48px;
   padding:0;
+  gap:0;
   color:#F5F5F3;
   text-decoration:none;
   background:transparent;
+  white-space:nowrap;
   touch-action:manipulation;
   -webkit-tap-highlight-color:transparent;
 }
 .brand-logo::before,
 .brand-logo::after { content:none !important; display:none !important; }
-.brand-logo img {
-  display:block !important;
-  width:auto;
-  height:40px;
-  max-width:min(190px,42vw);
-  object-fit:contain;
-  object-position:left center;
-  background:transparent;
+.brand-logo img { display:none !important; }
+.brand-logo__monogram {
+  display:inline-block;
+  margin-right:-.015em;
+  color:#c6a86a;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:clamp(35px,3.2vw,40px);
+  font-weight:600;
+  line-height:.9;
+  text-shadow:0 0 1px rgba(198,168,106,.3);
+}
+.brand-logo__name {
+  display:inline-block;
+  color:#F5F5F3;
+  font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:clamp(23px,2.4vw,30px);
+  font-weight:500;
+  letter-spacing:.075em;
+  line-height:1;
+}
+.brand-logo__descriptor {
+  display:inline-block;
+  margin-left:12px;
+  color:#9A9A9A;
+  font-family:Inter,Arial,sans-serif;
+  font-size:10px;
+  font-weight:400;
+  letter-spacing:.2em;
+  line-height:1;
 }
 .brand-logo:focus-visible { outline:2px solid #F5F5F3; outline-offset:4px; }
+
+/* Editorial gallery: natural image heights, no crop, generous separation. */
+#experience .gallery__grid {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:32px;
+  margin-top:42px;
+  padding-inline:clamp(16px,4vw,48px);
+}
+#experience .gallery__item--editorial {
+  display:block;
+  width:100%;
+  max-width:860px;
+  min-width:0;
+  height:auto;
+  margin:0;
+  overflow:visible;
+  background:#0D0D0D;
+  border:1px solid rgba(245,245,243,.14);
+}
+#experience .gallery__image--editorial {
+  width:100%;
+  height:auto;
+  aspect-ratio:auto;
+  overflow:visible;
+  background:#0D0D0D;
+}
+#experience .gallery__image--editorial img {
+  display:block;
+  width:100%;
+  height:auto;
+  max-width:100%;
+  object-fit:contain;
+  object-position:center;
+  background:#0D0D0D;
+  filter:grayscale(100%);
+  transition:filter .35s ease;
+}
+#experience .gallery__item--editorial:hover img { filter:grayscale(85%); }
+#experience .gallery__intro { margin-bottom:0; }
+#experience .quality-note { margin-top:40px; }
 @media (max-width:760px) {
-  .brand-logo { height:48px; min-height:48px; }
-  .brand-logo img { height:38px; max-width:min(164px,50vw); }
+  .brand-logo { min-height:48px; align-items:baseline; }
+  .brand-logo__monogram { font-size:32px; }
+  .brand-logo__name { font-size:21px; letter-spacing:.055em; }
+  .brand-logo__descriptor { margin-left:8px; font-size:9px; letter-spacing:.16em; }
+  #experience .gallery__grid { gap:32px; margin-top:28px; padding-inline:12px; }
+  #experience .gallery__item--editorial { width:100%; max-width:560px; }
+  #experience .gallery__image--editorial img { width:100%; height:auto; }
+  #experience .quality-note { margin-top:32px; }
+}
+@media (max-width:360px) {
+  .brand-logo__name { font-size:18px; letter-spacing:.04em; }
+  .brand-logo__descriptor { margin-left:6px; font-size:8px; letter-spacing:.12em; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #experience .gallery__image--editorial img { transition:none; }
 }
