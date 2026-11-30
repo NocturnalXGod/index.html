@@ -16,22 +16,27 @@ document.querySelectorAll('.nav a').forEach((link) => {
 const dateInput = document.querySelector('input[type="date"]');
 if (dateInput) {
   const today = new Date();
-  const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-    .toISOString()
-    .split('T')[0];
-  dateInput.min = localDate;
+  dateInput.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split('T')[0];
 }
+
+const year = document.querySelector('#current-year');
+if (year) year.textContent = new Date().getFullYear();
 
 const bookingForm = document.querySelector('#booking-form');
 bookingForm?.addEventListener('submit', (event) => {
-  event.preventEvent?.();
   event.preventDefault();
+  if (!bookingForm.reportValidity()) return;
 
   const formData = new FormData(bookingForm);
-  const name = formData.get('name');
-  const service = formData.get('service');
-  const date = formData.get('date');
-  const message = `Halo PRIVÈ, saya ${name}. Saya ingin reservasi ${service} pada ${date}.`;
+  const message = [
+    'Halo PRIVÈ Barber On-Call, saya ingin mengajukan reservasi.',
+    `Nama: ${formData.get('name')}`,
+    `Layanan: ${formData.get('service')}`,
+    `Tanggal: ${formData.get('date')}`,
+    `Lokasi: ${formData.get('location')}`,
+    '',
+    'Mohon informasikan ketersediaan dan konfirmasi jadwal. Terima kasih.'
+  ].join('\n');
 
-  window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  window.open(`https://wa.me/6288972690260?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
 });
