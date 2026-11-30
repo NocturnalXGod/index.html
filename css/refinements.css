@@ -1,60 +1,94 @@
-/* Navigation is deliberately limited to the client journey; legal links remain in the footer. */
-.header { z-index:100; }
-.header__inner { position:relative; }
-.nav { position:relative; z-index:101; display:flex; align-items:center; gap:clamp(14px,2vw,30px); }
-.nav > a { position:relative; z-index:1; white-space:nowrap; touch-action:manipulation; }
-.nav > a[href="#policy"],
-.nav > a[href="#privacy"],
-.nav > a[data-legal] { display:none !important; }
-.nav__booking { flex:0 0 auto; }
-.menu-toggle { position:relative; z-index:102; touch-action:manipulation; }
+/* Sticky concierge header across the full page */
+:root { --prive-header-height:96px; }
+html { scroll-padding-top:calc(var(--prive-header-height) + 18px); }
+body > .header {
+  position:fixed !important;
+  inset:0 0 auto;
+  z-index:900 !important;
+  width:100%;
+  background:rgba(13,13,13,.92);
+  border-bottom:1px solid rgba(245,245,243,.14);
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+body > .header .header__inner {
+  height:var(--prive-header-height);
+  position:relative;
+}
+main { padding-top:var(--prive-header-height); }
+main > section,
+main section[id] { scroll-margin-top:calc(var(--prive-header-height) + 18px); }
 
-@media (max-width:900px) {
-  .nav { gap:16px; }
+/* Keep the menu control visible beside the desktop navigation and easy to tap. */
+body > .header .menu-toggle {
+  display:grid !important;
+  position:relative;
+  z-index:902;
+  width:46px;
+  height:46px;
+  flex:0 0 46px;
+  place-content:center;
+  gap:6px;
+  margin-left:clamp(12px,2vw,28px);
+  padding:0;
+  border:1px solid rgba(245,245,243,.22);
+  border-radius:50%;
+  background:transparent;
+  color:#f5f5f3;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+body > .header .menu-toggle > span:not(.sr-only) {
+  display:block;
+  width:17px;
+  height:1px;
+  background:#f5f5f3;
+}
+body > .header .menu-toggle:focus-visible,
+body > .header .nav a:focus-visible {
+  outline:2px solid #f5f5f3;
+  outline-offset:4px;
 }
 
 @media (max-width:760px) {
-  .header { position:absolute; }
-  .header__inner { position:relative; }
-  .nav,
-  .nav.is-open {
-    position:absolute;
-    z-index:101;
-    top:100%;
+  :root { --prive-header-height:78px; }
+  body > .header .header__inner { height:var(--prive-header-height); }
+  main { padding-top:var(--prive-header-height); }
+  body > .header .nav,
+  body > .header .nav.is-open {
+    position:fixed;
+    z-index:1100;
+    top:var(--prive-header-height);
     right:0;
     left:0;
     width:100%;
-    max-height:calc(100dvh - 78px);
+    max-height:calc(100dvh - var(--prive-header-height));
     overflow-x:hidden;
     overflow-y:auto;
     overscroll-behavior:contain;
-    padding:22px 20px;
+    padding:14px 20px max(22px,env(safe-area-inset-bottom));
     background:rgba(13,13,13,.98);
     border-bottom:1px solid rgba(245,245,243,.16);
+    -webkit-backdrop-filter:blur(10px);
+    backdrop-filter:blur(10px);
   }
-  .nav:not(.is-open) { display:none; }
-  .nav.is-open { display:grid; grid-template-columns:minmax(0,1fr); gap:0; }
-  .nav > a:not([href="#policy"]):not([href="#privacy"]):not([data-legal]) {
+  body > .header .nav:not(.is-open) { display:none !important; }
+  body > .header .nav.is-open { display:grid !important; grid-template-columns:minmax(0,1fr); gap:0; }
+  body > .header .nav.is-open > a:not([href="#policy"]):not([href="#privacy"]):not([data-legal]) {
     display:flex;
     align-items:center;
     width:100%;
     min-height:48px;
     padding:10px 0;
-    border-bottom:1px solid rgba(245,245,243,.16);
+    border-bottom:1px solid rgba(245,245,243,.14);
     font-size:11px;
-    line-height:1.4;
+    line-height:1.45;
+    white-space:normal;
   }
-  .nav > a.nav__booking {
-    width:100%;
-    min-height:48px;
-    margin-top:8px;
-    padding:10px 0;
-    border:0;
-  }
+  body > .header .nav.is-open > a.nav__booking { margin-top:8px; border-bottom:0; }
   body.menu-open { overflow:hidden; }
-  .menu-toggle { z-index:102; }
 }
 
-@media (max-width:380px) {
-  .nav { padding-inline:16px; }
+@media (prefers-reduced-transparency:reduce) {
+  body > .header { background:#0d0d0d; }
 }
