@@ -1,9 +1,9 @@
 const menuToggle = document.querySelector('.menu-toggle');
 const navigation = document.querySelector('.nav');
 
+// Keep the primary navigation focused on the client journey and close it after selection.
 menuToggle?.addEventListener('click', () => {
-  if (!navigation) return;
-  const isOpen = navigation.classList.toggle('is-open');
+  const isOpen = navigation?.classList.toggle('is-open') ?? false;
   menuToggle.setAttribute('aria-expanded', String(isOpen));
   document.body.classList.toggle('menu-open', isOpen);
 });
@@ -11,16 +11,16 @@ menuToggle?.addEventListener('click', () => {
 document.querySelectorAll('.nav a').forEach((link) => {
   link.addEventListener('click', () => {
     navigation?.classList.remove('is-open');
-    document.body.classList.remove('menu-open');
     menuToggle?.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('menu-open');
   });
 });
 
 window.addEventListener('resize', () => {
   if (window.innerWidth > 760) {
     navigation?.classList.remove('is-open');
-    document.body.classList.remove('menu-open');
     menuToggle?.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('menu-open');
   }
 });
 
@@ -34,126 +34,110 @@ if (dateInput) {
 const year = document.querySelector('#current-year');
 if (year) year.textContent = new Date().getFullYear();
 
-// Ensure the partnership section is never affected by stale overlay or visibility rules.
+// Keep the full partnership section visible in the lower-page flow, immediately after FAQ.
 const partnership = document.querySelector('#investors');
+const faq = document.querySelector('#faq');
 if (partnership) {
   partnership.hidden = false;
   partnership.removeAttribute('aria-hidden');
   partnership.style.removeProperty('display');
-  partnership.style.removeProperty('opacity');
   partnership.style.removeProperty('visibility');
+  partnership.style.removeProperty('opacity');
   partnership.style.removeProperty('height');
+  if (faq && partnership.previousElementSibling !== faq) faq.insertAdjacentElement('afterend', partnership);
 }
 
-function addNavLegalLinks() {
-  if (!navigation) return;
-  const booking = navigation.querySelector('.nav__booking');
-  [['legal-terms', 'Ketentuan'], ['legal-privacy', 'Privasi']].forEach(([id, label]) => {
-    if (navigation.querySelector(`[data-legal="${id}"]`)) return;
-    const link = document.createElement('a');
-    link.href = `#${id}`;
-    link.dataset.legal = id;
-    link.textContent = label;
-    navigation.insertBefore(link, booking || null);
+// Provide a direct, unobtrusive footer route to the partnership section.
+const footerMeta = document.querySelector('.footer__meta');
+if (footerMeta && partnership && !footerMeta.querySelector('a[href="#investors"]')) {
+  const partnershipLink = document.createElement('a');
+  partnershipLink.href = '#investors';
+  partnershipLink.textContent = 'Pengembangan & Kemitraan';
+  footerMeta.insertBefore(partnershipLink, footerMeta.firstChild);
+}
+
+// Legal access stays out of the primary menu; the footer offers the same drawer entry points.
+const legalLinks = [
+  ['#policy', 'Ketentuan Layanan'],
+  ['#privacy', 'Pemberitahuan Privasi']
+];
+if (footerMeta) {
+  legalLinks.forEach(([href, label]) => {
+    if (!footerMeta.querySelector(`a[href="${href}"]`)) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = label;
+      footerMeta.append(link);
+    }
   });
 }
 
-function addFooterLegalLinks() {
-  const footerMeta = document.querySelector('.footer__meta');
-  if (!footerMeta) return;
-  [['legal-terms', 'Ketentuan Layanan'], ['legal-privacy', 'Pemberitahuan Privasi']].forEach(([id, label]) => {
-    if (footerMeta.querySelector(`[data-legal="${id}"]`)) return;
-    const link = document.createElement('a');
-    link.href = `#${id}`;
-    link.dataset.legal = id;
-    link.textContent = label;
-    footerMeta.append(link);
-  });
-}
+const legalDialog = document.createElement('dialog');
+legalDialog.className = 'legal-drawer';
+legalDialog.setAttribute('aria-label', 'Informasi legal dan privasi PRIVÈ');
+legalDialog.innerHTML = `
+  <div class="legal-drawer__panel">
+    <header class="legal-drawer__header">
+      <div><p class="eyebrow">PRIVÈ · INFORMASI</p><h2 class="legal-drawer__title">Ketentuan Layanan</h2></div>
+      <button class="legal-drawer__close" type="button" aria-label="Tutup panel">×</button>
+    </header>
+    <div class="legal-drawer__tabs" role="tablist" aria-label="Pilih informasi">
+      <button type="button" id="legal-tab-terms" role="tab" aria-controls="legal-panel-terms" aria-selected="true">Ketentuan Layanan</button>
+      <button type="button" id="legal-tab-privacy" role="tab" aria-controls="legal-panel-privacy" aria-selected="false">Pemberitahuan Privasi</button>
+    </div>
+    <div class="legal-drawer__body">
+      <section id="legal-panel-terms" class="legal-drawer__view" role="tabpanel" aria-labelledby="legal-tab-terms" tabindex="0">
+        <p class="legal-drawer__lead">Ketentuan ini membantu setiap kunjungan berlangsung tertib, aman, dan jelas.</p>
+        <article class="legal-drawer__article"><h3>Reservasi & paket</h3><div><p>Pengiriman formulir atau pesan WhatsApp merupakan pengajuan, bukan konfirmasi resmi. Reservasi berlaku setelah PRIVÈ mengonfirmasi lokasi, tanggal, sesi, paket, waktu kunjungan, dan biaya perjalanan bila ada.</p><p>Reguler Rp100.000 mencakup potongan presisi dan perapian detail. VIP Styling Rp150.000 mencakup layanan Reguler dengan perhatian tambahan pada tekstur, transisi, dan penataan akhir. Kapasitas maksimal enam sesi per hari, Sesi 1–6.</p></div></article>
+        <article class="legal-drawer__article"><h3>Jadwal & lokasi</h3><div><p>Perubahan atau pembatalan mohon disampaikan sesegera mungkin dan mengikuti konfirmasi PRIVÈ. Jika ada kendala perjalanan atau keadaan di luar kendali, kami akan memberi kabar dan membicarakan penyesuaian yang wajar.</p><p>Lokasi perlu aman, cukup terang, dan kondusif. PRIVÈ dapat menjadwalkan ulang atau menghentikan sesi jika lokasi tidak memungkinkan layanan dilakukan dengan baik.</p></div></article>
+        <article class="legal-drawer__article"><h3>Dokumentasi & tanggung jawab</h3><div><p>Konten foto/video yang diproduksi PRIVÈ merupakan karya PRIVÈ. Dokumentasi klien atau ruang privat hanya dilakukan dengan persetujuan. Klien boleh membagikan ulang untuk keperluan pribadi dengan kredit PRIVÈ Barber On-Call; penggunaan komersial pihak ketiga memerlukan izin tertulis.</p><p>Hasil menyesuaikan kondisi awal rambut dan preferensi yang disepakati. Mohon informasikan alergi atau sensitivitas yang diketahui. PRIVÈ tidak bertanggung jawab atas reaksi yang tidak diketahui sebelumnya, barang pribadi di luar pengawasan langsung, atau force majeure.</p></div></article>
+      </section>
+      <section id="legal-panel-privacy" class="legal-drawer__view" role="tabpanel" aria-labelledby="legal-tab-privacy" tabindex="0" hidden>
+        <p class="legal-drawer__lead">Kami menggunakan informasi secara terbatas untuk pengajuan dan koordinasi reservasi.</p>
+        <article class="legal-drawer__article"><h3>Data & tujuan</h3><div><p>Data yang Anda berikan meliputi nama, alamat/lokasi, paket, tanggal, sesi, dan catatan. Informasi digunakan untuk memeriksa jadwal dan jangkauan layanan Malang, mengomunikasikan biaya perjalanan, serta mengoordinasikan kunjungan.</p></div></article>
+        <article class="legal-drawer__article"><h3>Penyimpanan & hak Anda</h3><div><p>Data tidak diperjualbelikan. Informasi disimpan secara wajar selama diperlukan untuk layanan atau kewajiban yang berlaku; WhatsApp dan penyedia hosting dapat memproses data sesuai kebijakan mereka.</p><p>Untuk meminta koreksi atau penghapusan data, hubungi <a href="mailto:privebarberoncall@gmail.com">privebarberoncall@gmail.com</a> atau WhatsApp <a href="https://wa.me/6288972690260" target="_blank" rel="noopener noreferrer">+62 889-7269-0260</a>.</p></div></article>
+        <article class="legal-drawer__article"><h3>Penafian</h3><div><p>Informasi situs bersifat informatif. Bagian Pengembangan & Kemitraan bukan penawaran investasi. Pengiriman formulir reservasi menyatakan bahwa Anda telah membaca Ketentuan Layanan dan Pemberitahuan Privasi.</p></div></article>
+      </section>
+    </div>
+  </div>`;
+document.body.append(legalDialog);
 
-addNavLegalLinks();
-addFooterLegalLinks();
-
-const termsContent = `
-  <p class="legal-drawer__lead">Ketentuan singkat untuk memastikan setiap kunjungan berjalan tertib, aman, dan jelas.</p>
-  <article class="legal-drawer__article"><h3>Reservasi & paket</h3><p>Pengiriman formulir atau pesan WhatsApp merupakan pengajuan jadwal, bukan konfirmasi resmi. Reservasi berlaku setelah PRIVÈ mengonfirmasi lokasi, tanggal, sesi, paket, waktu kunjungan, dan biaya perjalanan bila ada.</p><p>Reguler Rp100.000 mencakup potongan presisi dan perapian detail. VIP Styling Rp150.000 mencakup seluruh layanan Reguler dengan perhatian lebih pada tekstur, transisi, dan penataan akhir.</p></article>
-  <article class="legal-drawer__article"><h3>Jadwal & kendala</h3><p>Operasional dibatasi maksimal enam sesi per hari (Sesi 1–6). Waktu pasti disampaikan saat konfirmasi. Perubahan atau pembatalan mohon disampaikan sesegera mungkin dan baru berlaku setelah dikonfirmasi.</p><p>Apabila terjadi kendala perjalanan atau kondisi di luar kendali, PRIVÈ akan mengabari klien secepatnya dan membicarakan penyesuaian yang wajar.</p></article>
-  <article class="legal-drawer__article"><h3>Dokumentasi & hak cipta</h3><p>Foto dan video hasil produksi PRIVÈ merupakan hak cipta PRIVÈ. Dokumentasi yang menampilkan klien atau ruang privat dibuat dengan persetujuan; klien dapat menolak tanpa memengaruhi layanan. Klien boleh membagikan ulang untuk keperluan pribadi dengan kredit PRIVÈ; penggunaan komersial pihak ketiga memerlukan izin tertulis.</p></article>
-  <article class="legal-drawer__article"><h3>Tanggung jawab</h3><p>PRIVÈ bertanggung jawab atas pengerjaan sesuai paket, kebersihan dan sterilisasi alat, serta komunikasi jadwal. Hasil dipengaruhi kondisi rambut awal dan preferensi yang disepakati. PRIVÈ tidak bertanggung jawab atas reaksi alergi atau sensitivitas yang tidak diketahui atau tidak disampaikan sebelumnya, barang pribadi di luar pengawasan langsung, dan force majeure.</p></article>
-  <article class="legal-drawer__article"><h3>Lokasi & pembayaran</h3><p>Lokasi harus cukup terang, aman, dan kondusif. PRIVÈ dapat menunda atau membatalkan sesi apabila kondisi tidak aman. Tarif dan biaya perjalanan disepakati sebelum konfirmasi; pembayaran diselesaikan secara tertib sesuai rincian yang disampaikan.</p></article>`;
-
-const privacyContent = `
-  <p class="legal-drawer__lead">Informasi yang dibaca atau dikirim hanya digunakan untuk keperluan reservasi dan koordinasi kunjungan.</p>
-  <article class="legal-drawer__article"><h3>Data yang dikumpulkan</h3><p>Nama, alamat/lokasi, paket, tanggal, sesi, dan catatan yang Anda masukkan pada formulir.</p></article>
-  <article class="legal-drawer__article"><h3>Tujuan penggunaan</h3><p>Memeriksa ketersediaan jadwal, jangkauan Malang dan sekitarnya, biaya perjalanan bila berlaku, serta koordinasi kunjungan.</p></article>
-  <article class="legal-drawer__article"><h3>Penggunaan & penyimpanan</h3><p>Data tidak diperjualbelikan kepada pihak ketiga. Penyimpanan dilakukan secara wajar hanya selama diperlukan untuk layanan reservasi atau kewajiban yang berlaku. WhatsApp dan penyedia hosting dapat memproses data sesuai kebijakannya.</p></article>
-  <article class="legal-drawer__article"><h3>Hak klien</h3><p>Untuk koreksi atau penghapusan data, hubungi <a href="mailto:privebarberoncall@gmail.com">privebarberoncall@gmail.com</a> atau WhatsApp <a href="https://wa.me/6288972690260" target="_blank" rel="noopener noreferrer">+62 889-7269-0260</a>.</p></article>
-  <article class="legal-drawer__article"><h3>Penafian</h3><p>Informasi situs bersifat informatif. Bagian kemitraan/pengembangan bukan penawaran investasi atau jaminan hasil. Pengiriman reservasi menyatakan persetujuan terhadap Ketentuan Layanan dan Pemberitahuan Privasi.</p></article>`;
-
-let legalDialog = document.querySelector('.legal-drawer');
-if (!legalDialog) {
-  legalDialog = document.createElement('dialog');
-  legalDialog.className = 'legal-drawer';
-  legalDialog.setAttribute('aria-label', 'Informasi legal PRIVÈ');
-  legalDialog.innerHTML = `
-    <div class="legal-drawer__panel">
-      <header class="legal-drawer__header">
-        <div><p class="eyebrow">PRIVÈ · INFORMASI</p><h2 id="legal-drawer-title">Ketentuan Layanan</h2></div>
-        <button type="button" class="legal-drawer__close" aria-label="Tutup panel">×</button>
-      </header>
-      <div class="legal-drawer__tabs" role="tablist" aria-label="Informasi legal">
-        <button type="button" id="tab-terms" role="tab" aria-selected="true" aria-controls="panel-terms">Ketentuan Layanan</button>
-        <button type="button" id="tab-privacy" role="tab" aria-selected="false" aria-controls="panel-privacy">Pemberitahuan Privasi</button>
-      </div>
-      <div class="legal-drawer__body">
-        <section id="panel-terms" role="tabpanel" aria-labelledby="tab-terms">${termsContent}</section>
-        <section id="panel-privacy" role="tabpanel" aria-labelledby="tab-privacy" hidden>${privacyContent}</section>
-      </div>
-    </div>`;
-  document.body.append(legalDialog);
-}
-
-const title = legalDialog.querySelector('#legal-drawer-title');
-const termsPanel = legalDialog.querySelector('#panel-terms');
-const privacyPanel = legalDialog.querySelector('#panel-privacy');
-const termsTab = legalDialog.querySelector('#tab-terms');
-const privacyTab = legalDialog.querySelector('#tab-privacy');
+const legalTitle = legalDialog.querySelector('.legal-drawer__title');
+const termsTab = legalDialog.querySelector('#legal-tab-terms');
+const privacyTab = legalDialog.querySelector('#legal-tab-privacy');
+const termsPanel = legalDialog.querySelector('#legal-panel-terms');
+const privacyPanel = legalDialog.querySelector('#legal-panel-privacy');
 let lastLegalTrigger = null;
 
-function selectLegalPanel(panel) {
-  const showingTerms = panel === 'terms';
-  termsPanel.hidden = !showingTerms;
-  privacyPanel.hidden = showingTerms;
-  termsTab.setAttribute('aria-selected', String(showingTerms));
-  privacyTab.setAttribute('aria-selected', String(!showingTerms));
-  termsTab.tabIndex = showingTerms ? 0 : -1;
-  privacyTab.tabIndex = showingTerms ? -1 : 0;
-  title.textContent = showingTerms ? 'Ketentuan Layanan' : 'Pemberitahuan Privasi';
-  legalDialog.querySelector('.legal-drawer__body')?.scrollTo({ top: 0, behavior: 'instant' });
+function showLegalPanel(which) {
+  const isPrivacy = which === 'privacy';
+  termsPanel.hidden = isPrivacy;
+  privacyPanel.hidden = !isPrivacy;
+  termsTab.setAttribute('aria-selected', String(!isPrivacy));
+  privacyTab.setAttribute('aria-selected', String(isPrivacy));
+  termsTab.tabIndex = isPrivacy ? -1 : 0;
+  privacyTab.tabIndex = isPrivacy ? 0 : -1;
+  legalTitle.textContent = isPrivacy ? 'Pemberitahuan Privasi' : 'Ketentuan Layanan';
+  legalDialog.querySelector('.legal-drawer__body').scrollTop = 0;
 }
 
-termsTab?.addEventListener('click', () => selectLegalPanel('terms'));
-privacyTab?.addEventListener('click', () => selectLegalPanel('privacy'));
-legalDialog.querySelector('.legal-drawer__close')?.addEventListener('click', () => legalDialog.close());
+termsTab.addEventListener('click', () => showLegalPanel('terms'));
+privacyTab.addEventListener('click', () => showLegalPanel('privacy'));
+legalDialog.querySelector('.legal-drawer__close').addEventListener('click', () => legalDialog.close());
 legalDialog.addEventListener('click', (event) => {
   if (event.target === legalDialog) legalDialog.close();
 });
 legalDialog.addEventListener('close', () => lastLegalTrigger?.focus({ preventScroll: true }));
-legalDialog.addEventListener('cancel', (event) => {
-  event.preventDefault();
-  legalDialog.close();
-});
 
 document.addEventListener('click', (event) => {
-  const trigger = event.target.closest('[data-legal], a[href="#legal-terms"], a[href="#legal-privacy"]');
+  const trigger = event.target.closest('a[href="#policy"], a[href="#privacy"]');
   if (!trigger) return;
   event.preventDefault();
   lastLegalTrigger = trigger;
-  const type = trigger.dataset.legal || trigger.getAttribute('href').slice(1);
-  selectLegalPanel(type === 'legal-privacy' ? 'privacy' : 'terms');
+  const privacySelected = trigger.getAttribute('href') === '#privacy';
+  showLegalPanel(privacySelected ? 'privacy' : 'terms');
   if (!legalDialog.open) legalDialog.showModal();
-  const activeTab = type === 'legal-privacy' ? privacyTab : termsTab;
-  activeTab?.focus({ preventScroll: true });
+  (privacySelected ? privacyTab : termsTab).focus({ preventScroll: true });
 });
 
 const bookingForm = document.querySelector('#booking-form');
@@ -161,12 +145,10 @@ if (bookingForm) {
   if (!bookingForm.querySelector('[name="legalConsent"]')) {
     const consent = document.createElement('label');
     consent.className = 'legal-consent';
-    consent.innerHTML = '<input type="checkbox" name="legalConsent" required><span>Saya telah membaca <a href="#legal-terms" data-legal="legal-terms">Ketentuan Layanan</a> dan <a href="#legal-privacy" data-legal="legal-privacy">Pemberitahuan Privasi</a>.</span>';
-    bookingForm.append(consent);
+    consent.innerHTML = '<input type="checkbox" name="legalConsent" required><span>Saya telah membaca <a href="#policy">Ketentuan Layanan</a> dan <a href="#privacy">Pemberitahuan Privasi</a>.</span>';
+    const submit = bookingForm.querySelector('button[type="submit"]');
+    bookingForm.insertBefore(consent, submit || null);
   }
-
-  const submitButton = bookingForm.querySelector('button[type="submit"]');
-  if (submitButton) bookingForm.insertBefore(submitButton, bookingForm.querySelector('.form-note') || null);
 
   bookingForm.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -174,24 +156,23 @@ if (bookingForm) {
     const formData = new FormData(bookingForm);
     const notes = String(formData.get('notes') || '').trim();
     const message = [
-      'Halo PRIVÈ Barber On-Call, saya ingin mengajukan reservasi.',
-      '',
+      'Halo PRIVÈ Barber On-Call, saya ingin mengajukan reservasi.', '',
       `Nama: ${formData.get('name')}`,
       `Alamat/Lokasi: ${formData.get('location')}`,
       `Paket: ${formData.get('service')}`,
       `Tanggal: ${formData.get('date')}`,
       `Sesi: ${formData.get('session')}`,
-      `Catatan: ${notes || 'Tidak ada'}`,
-      '',
-      'Saya telah membaca Ketentuan Layanan dan Pemberitahuan Privasi. Mohon konfirmasi ketersediaan jadwal dan biaya perjalanan apabila berlaku. Terima kasih.'
+      `Catatan: ${notes || 'Tidak ada'}`, '',
+      'Saya telah membaca Ketentuan Layanan dan Pemberitahuan Privasi. Mohon konfirmasi jadwal dan biaya perjalanan apabila berlaku. Terima kasih.'
     ].join('\n');
     window.open(`https://wa.me/6288972690260?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   });
 }
 
-if (!document.querySelector('link[href="css/refinements.css"]')) {
-  const css = document.createElement('link');
-  css.rel = 'stylesheet';
-  css.href = 'css/refinements.css';
-  document.head.append(css);
+if (!document.querySelector('link[data-refinements]')) {
+  const stylesheet = document.createElement('link');
+  stylesheet.rel = 'stylesheet';
+  stylesheet.href = 'css/refinements.css';
+  stylesheet.dataset.refinements = 'true';
+  document.head.append(stylesheet);
 }
