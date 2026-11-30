@@ -28,14 +28,18 @@ bookingForm?.addEventListener('submit', (event) => {
   if (!bookingForm.reportValidity()) return;
 
   const formData = new FormData(bookingForm);
+  const notes = String(formData.get('notes') || '').trim();
   const message = [
     'Halo PRIVÈ Barber On-Call, saya ingin mengajukan reservasi.',
-    `Nama: ${formData.get('name')}`,
-    `Layanan: ${formData.get('service')}`,
-    `Tanggal: ${formData.get('date')}`,
-    `Lokasi: ${formData.get('location')}`,
     '',
-    'Mohon informasikan ketersediaan dan konfirmasi jadwal. Terima kasih.'
+    `Nama: ${formData.get('name')}`,
+    `Alamat/Lokasi: ${formData.get('location')}`,
+    `Paket: ${formData.get('service')}`,
+    `Tanggal: ${formData.get('date')}`,
+    `Sesi: ${formData.get('session')}`,
+    `Catatan: ${notes || 'Tidak ada'}`,
+    '',
+    'Mohon konfirmasi ketersediaan jadwal dan biaya perjalanan apabila berlaku. Terima kasih.'
   ].join('\n');
 
   window.open(`https://wa.me/6288972690260?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
