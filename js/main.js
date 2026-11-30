@@ -23,6 +23,20 @@ if (dateInput) {
 const year = document.querySelector('#current-year');
 if (year) year.textContent = new Date().getFullYear();
 
+// Keep the public service area wording concise and specific without naming a subdistrict.
+const faqAreaText = document.querySelectorAll('.faq-list p');
+faqAreaText.forEach((paragraph) => {
+  if (paragraph.textContent.includes('termasuk area seperti Pakis')) {
+    paragraph.textContent = paragraph.textContent
+      .replace('PRIVÈ melayani wilayah Malang dan sekitarnya, termasuk area seperti Pakis, sesuai jangkauan serta ketersediaan.',
+        'PRIVÈ melayani wilayah Malang dan sekitarnya, sesuai jangkauan serta ketersediaan.')
+      .replace('PRIVÈ melayani Malang dan area sekitar, termasuk Pakis, sesuai jangkauan dan ketersediaan.',
+        'PRIVÈ melayani Malang dan area sekitar, sesuai jangkauan dan ketersediaan.')
+      .replace('PRIVÈ melayani wilayah Malang dan sekitarnya, termasuk area seperti Pakis, sesuai jangkauan dan ketersediaan.',
+        'PRIVÈ melayani wilayah Malang dan sekitarnya, sesuai jangkauan dan ketersediaan.');
+  }
+});
+
 // Refine each package with a clear, practical use case for comparison.
 const packageUseCases = new Map([
   ['reguler', 'Pilihan tepat untuk menjaga potongan tetap rapi dan mudah dirawat sehari-hari.'],
@@ -110,7 +124,6 @@ const footerMeta = document.querySelector('.footer__meta');
 ensureLink(footerMeta, '#policy', 'Ketentuan Layanan');
 ensureLink(footerMeta, '#privacy', 'Pemberitahuan Privasi');
 
-// A native dialog provides focus containment, Escape handling, and screen-reader semantics.
 const legalSections = [
   { id: 'policy', label: 'Ketentuan Layanan', tabId: 'legal-tab-terms', panelId: 'legal-panel-terms' },
   { id: 'privacy', label: 'Pemberitahuan Privasi', tabId: 'legal-tab-privacy', panelId: 'legal-panel-privacy' }
