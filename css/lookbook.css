@@ -110,3 +110,42 @@
 @media (prefers-reduced-motion:reduce) {
   #experience .gallery__image--editorial img { transition:none; }
 }
+
+/* Footer layout: keep the wordmark intact and let adjacent content wrap safely. */
+.footer__grid {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  gap:20px 32px;
+}
+.footer__brand-logo {
+  flex:0 0 auto;
+}
+.footer__grid > p {
+  flex:1 1 220px;
+  min-width:0;
+  line-height:1.75;
+}
+.footer__meta {
+  display:grid;
+  flex:1 1 220px;
+  min-width:0;
+  gap:10px;
+  line-height:1.7;
+}
+.footer__meta a {
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+@media (max-width:760px) {
+  .footer__grid {
+    align-items:flex-start;
+  }
+  .footer__grid > p,
+  .footer__meta {
+    flex-basis:100%;
+  }
+  .footer__meta {
+    text-align:left;
+  }
+}
